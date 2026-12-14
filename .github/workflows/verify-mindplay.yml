@@ -1,0 +1,47 @@
+name: Verify MINDPLAY release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify compressed application and assets
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const zlib = require('node:zlib');
+          const parts = [
+            '00','01','02','03','04','05',
+            '06a1','06a2','06b','06c','06d','06e',
+            '07','08','09','10','11'
+          ];
+          const encoded = parts
+            .map(name => fs.readFileSync(`payload-v2/part-${name}.txt`, 'utf8').trim())
+            .join('');
+          if (encoded.length !== 46020) throw new Error(`Unexpected payload length: ${encoded.length}`);
+          const html = zlib.gunzipSync(Buffer.from(encoded, 'base64')).toString('utf8');
+          for (const marker of ['MINDPLAY', 'mainApp', 'renderOnboarding', 'startGame']) {
+            if (!html.includes(marker)) throw new Error(`Application marker missing: ${marker}`);
+          }
+          const assets = [
+            'assets/mindplay-atlas.webp',
+            'assets/curiosity-portal.webp',
+            'assets/mindplay-icon.svg',
+            'assets/mindplay-icon-512.png'
+          ];
+          for (const path of assets) {
+            if (!fs.existsSync(path) || fs.statSync(path).size < 100) throw new Error(`Missing asset: ${path}`);
+          }
+          const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+          if (manifest.name !== 'MINDPLAY — Merakın Evreni') throw new Error('Manifest name mismatch');
+          console.log(`Verified MINDPLAY app: ${Buffer.byteLength(html)} bytes, ${assets.length} assets, ${parts.length} payload chunks.`);
+          NODE
