@@ -1,0 +1,20 @@
+{
+  "name": "MINDPLAY — Merakın Evreni",
+  "short_name": "MINDPLAY",
+  "description": "Merak et, keşfet, oynayarak öğren.",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0e25",
+  "theme_color": "#0a0e25",
+  "icons": [
+    {
+      "src": "assets/mindplay-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
