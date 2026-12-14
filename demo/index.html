@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d1d"><meta name="description" content="MINDPLAY oynanabilir demo — öğren, keşfet, seviye atla.">
+<title>MINDPLAY — Uzay Keşfi Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#080c1b;--panel:#111a31;--panel2:#172440;--line:#293858;--text:#f4f7ff;--muted:#a8b5d1;--cyan:#75e2e8;--violet:#a99aff;--gold:#ffd27a;--green:#8be0b1}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#26355e 0,#101a34 35%,var(--bg) 72%);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.shell{max-width:620px;margin:0 auto;padding:18px 0 36px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}.brand{font-weight:900;letter-spacing:.18em;font-size:14px}.brand span{color:var(--cyan)}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+.hero{padding:22px 0 18px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(32px,8vw,46px);line-height:1.03;letter-spacing:-.04em;margin:10px 0}.hero p{color:var(--muted);max-width:430px;margin:12px 0 0}
+.planet{height:174px;display:grid;place-items:center;position:relative;overflow:hidden;margin:12px 0 18px}.planet:before{content:"";width:145px;height:145px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#d8d4ff 0,#8b8de0 17%,#444d9b 48%,#202b5c 72%,#121b3a 100%);box-shadow:0 0 45px #7d8aff66, inset -18px -12px 28px #090e2b;position:absolute}.planet:after{content:"";position:absolute;width:220px;height:54px;border:8px solid #a4d8e8aa;border-left-color:#a4d8e833;border-bottom-color:#a4d8e855;border-radius:50%;transform:rotate(-19deg);filter:drop-shadow(0 0 8px #75e2e8aa)}
+.card{background:linear-gradient(145deg,#15213d,#0e172d);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 18px 50px #0003}.stats{display:flex;gap:9px;margin:14px 0}.stat{flex:1;background:#0b1429;border:1px solid #263655;border-radius:14px;padding:10px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted);font-size:11px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;background:linear-gradient(100deg,#7be3e5,#9b9aff);color:#0a1225;font-weight:850;font-size:15px;cursor:pointer;margin-top:14px}.btn:disabled{opacity:.4;cursor:not-allowed}.subbtn{background:#1a2948;color:var(--text);border:1px solid var(--line)}
+.progress{height:6px;background:#253452;border-radius:99px;overflow:hidden;margin:14px 0 20px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0;transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.question{font-size:22px;line-height:1.25;margin:17px 0}.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;padding:15px;border:1px solid #304263;border-radius:14px;background:#111d36;color:var(--text);font-size:15px;cursor:pointer}.answer:active{transform:scale(.99)}.answer.correct{border-color:var(--green);background:#15352f}.answer.wrong{border-color:#ff9b9b;background:#3a202b}.feedback{margin-top:14px;padding:13px;border-radius:13px;background:#0b1429;color:var(--muted);font-size:14px}.feedback strong{color:var(--text)}.hidden{display:none!important}.result{text-align:center}.result .big{font-size:48px;margin:12px}.result h2{font-size:28px;margin:8px}.result p{color:var(--muted)}.tag{display:inline-block;padding:6px 10px;border-radius:99px;background:#1b3150;color:var(--cyan);font-size:12px;font-weight:700;margin:4px}
+footer{text-align:center;color:#71809f;font-size:11px;margin:24px 0 0}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">MIND<span>PLAY</span></div><div class="pill">BETA · OYNANABİLİR DEMO</div></header>
+<section id="intro">
+ <div class="hero"><div class="eyebrow">ATLAS OF CURIOSITY · 01</div><h1>Evrenin sırlarını<br>oynayarak keşfet.</h1><p>Bilgini kullan, görevleri tamamla ve Kaşif rütbesine doğru ilerle. Bu kısa demo, MINDPLAY deneyiminin örnek bölümüdür.</p></div>
+ <div class="planet" aria-label="Halkalı gezegen illüstrasyonu"></div>
+ <div class="card"><div class="eyebrow">GÖREVİN</div><h2 style="margin:7px 0">Uzay Kaşifi: İlk Temas</h2><p style="color:var(--muted);margin:0">5 soru · Yaklaşık 2 dakika · Her cevaptan sonra kısa bir açıklama</p>
+ <div class="stats"><div class="stat"><b>+100 XP</b><small>Tamamlama ödülü</small></div><div class="stat"><b>5</b><small>Bilgi görevi</small></div><div class="stat"><b>1</b><small>Yeni rozet</small></div></div>
+ <button class="btn" id="start">Göreve başla</button></div>
+</section>
+<section id="game" class="hidden">
+ <div class="qmeta"><span id="counter">GÖREV 1 / 5</span><span id="xp">0 XP</span></div><div class="progress"><i id="bar"></i></div>
+ <div class="card"><div class="eyebrow">UZAY KEŞFİ</div><h2 class="question" id="prompt"></h2><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden" aria-live="polite"></div><button id="next" class="btn hidden">Sonraki soru</button></div>
+</section>
+<section id="result" class="hidden"><div class="card result"><div class="eyebrow">GÖREV TAMAMLANDI</div><div class="big">✦</div><h2 id="resultTitle">İyi iş, Kaşif!</h2><p id="resultText"></p><div class="stats"><div class="stat"><b id="score">0/5</b><small>Doğru cevap</small></div><div class="stat"><b id="earned">+0 XP</b><small>Kazanılan XP</small></div><div class="stat"><b>✧</b><small>Uzay meraklısı</small></div></div><span class="tag">ROZET · İLK TEMAS</span><span class="tag">RÜTBE · MERAKLI</span><button class="btn" id="again">Yeniden oyna</button><button class="btn subbtn" id="share">Sonucumu paylaş</button></div></section>
+<footer>MINDPLAY · Öğrenmenin oyun hâli. Bu bağlantı iPhone Safari'de çalışır; ana ekrana eklenebilir.</footer>
+</main>
+<script>
+const questions=[
+{q:"Güneş Sistemi'ndeki en büyük gezegen hangisidir?",a:["Satürn","Jüpiter","Neptün","Dünya"],c:1,e:"Jüpiter, Güneş Sistemi'nin en büyük gezegenidir. Kütlesi diğer tüm gezegenlerin toplamından fazladır."},
+{q:"Işık, Güneş'ten Dünya'ya yaklaşık kaç dakikada ulaşır?",a:["8 dakika","1 dakika","30 dakika","Bir saat"],c:0,e:"Güneş ışığı Dünya'ya yaklaşık 8 dakika 20 saniyede ulaşır. Yani Güneş'i biraz geçmiş hâliyle görürüz."},
+{q:"Kızıl Gezegen olarak bilinen gezegen hangisidir?",a:["Venüs","Merkür","Mars","Uranüs"],c:2,e:"Mars yüzeyindeki demir oksit, yani pas, gezegene kırmızımsı görünümünü verir."},
+{q:"Ay'ın kendi ışığı var mıdır?",a:["Evet, ışık üretir","Hayır, Güneş ışığını yansıtır"],c:1,e:"Ay bir yıldız değildir. Güneş'ten gelen ışığı yansıttığı için parlak görünür."},
+{q:"Bir kara deliğin olay ufku neyi ifade eder?",a:["En sıcak bölgesini","Kaçışın artık mümkün olmadığı sınırı","Etrafındaki gezegenleri","Dönüş hızını"],c:1,e:"Olay ufku, kara deliğin çevresindeki geri dönüş sınırıdır. Bu sınırın içinden ışık bile kaçamaz."}
+];
+let index=0,score=0,xp=0,locked=false;
+const $=id=>document.getElementById(id);
+function show(id){["intro","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function render(){locked=false;const q=questions[index];$("counter").textContent="GÖREV "+(index+1)+" / "+questions.length;$("xp").textContent=xp+" XP";$("bar").style.width=(index/questions.length*100)+"%";$("prompt").textContent=q.q;$("answers").innerHTML="";$("feedback").classList.add("hidden");$("next").classList.add("hidden");q.a.forEach((a,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+".  "+a;b.onclick=()=>choose(i,b);$("answers").appendChild(b)})}
+function choose(i,button){if(locked)return;locked=true;const q=questions[index];[...$("answers").children].forEach((b,n)=>{b.disabled=true;if(n===q.c)b.classList.add("correct")});if(i===q.c){score++;xp+=20;button.classList.add("correct");$("feedback").innerHTML="<strong>Doğru cevap! +20 XP</strong><br>"+q.e}else{$("feedback").innerHTML="<strong>Bu kez olmadı.</strong><br>"+q.e;$("answers").children[i].classList.add("wrong")} $("xp").textContent=xp+" XP";$("feedback").classList.remove("hidden");$("next").textContent=index===questions.length-1?"Sonucu gör":"Devam et";$("next").classList.remove("hidden")}
+function finish(){const bonus=score===5?20:0;xp+=bonus;$("score").textContent=score+"/5";$("earned").textContent="+"+xp+" XP";$("resultTitle").textContent=score>=4?"Harika iş, Kaşif!":score>=2?"Güzel bir başlangıç!":"Keşif yeni başlıyor!";$("resultText").textContent=score===5?"Tüm soruları doğru yanıtladın. Kusursuz keşif!": "Doğru cevapları ve açıklamaları inceleyerek bir sonraki keşfe hazırlanabilirsin.";show("result")}
+$("start").onclick=()=>{index=0;score=0;xp=0;show("game");render()};
+$("next").onclick=()=>{index++;if(index<questions.length)render();else finish()};
+$("again").onclick=()=>{index=0;score=0;xp=0;show("game");render()};
+$("share").onclick=async()=>{const text="MINDPLAY Uzay Kaşifi görevinde "+score+"/5 doğru yaptım ve "+xp+" XP kazandım!";if(navigator.share){try{await navigator.share({title:"MINDPLAY",text,url:location.href})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text+" "+location.href);$("share").textContent="Sonuç kopyalandı"}else{$("share").textContent=text}};
+</script></body></html>
