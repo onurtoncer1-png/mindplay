@@ -1,1 +1,64 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0e25"><title>MINDPLAY</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#25235c,#0a0e25 68%);color:#f7f5ff;font:16px system-ui}main{text-align:center;padding:28px}.orb{width:72px;height:72px;margin:0 auto 20px;border:2px solid #8b87ff;border-right-color:#ffd18b;border-radius:50%;animation:spin 1.5s linear infinite;box-shadow:0 0 35px #7267ff66}p{opacity:.72}@keyframes spin{to{transform:rotate(360deg)}}</style></head><body><main><div class="orb"></div><h1>MINDPLAY</h1><p id="status">Merak evreni hazırlanıyor…</p></main><script>(async()=>{try{if(!('DecompressionStream'in window))throw new Error('gzip');const r=await fetch('./app.html.gz');if(!r.ok)throw new Error('load');const stream=r.body.pipeThrough(new DecompressionStream('gzip'));const html=await new Response(stream).text();document.open();document.write(html);document.close()}catch(e){document.getElementById('status').textContent='Uygulama yüklenemedi. Sayfayı yenileyip tekrar deneyin.'}})();</script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e25">
+<title>MINDPLAY — Merakın peşinden git</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#090d20;color:#f5f3ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,440px);text-align:center;padding:42px 28px;border:1px solid #34345d;border-radius:28px;background:linear-gradient(145deg,#151936,#0d1229);box-shadow:0 24px 90px #0008}
+.mark{width:70px;height:70px;margin:0 auto 24px;border-radius:50%;border:2px solid #8897ff;border-right-color:#ffd46b;animation:spin 1.2s linear infinite;box-shadow:0 0 34px #6a70ff55}
+h1{margin:0;font-size:28px;letter-spacing:.16em}p{color:#b9bdd9;line-height:1.6;margin:12px 0 0}.small{font-size:12px;color:#7f86ae;margin-top:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main role="status" aria-live="polite">
+<div class="mark" aria-hidden="true"></div>
+<h1>MINDPLAY</h1>
+<p id="status">Merak evreni hazırlanıyor…</p>
+<div class="small">ATLAS OF CURIOSITY · v0.8</div>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("status");
+ const parts=[
+ "./payload-v2/part-00.txt","./payload-v2/part-01.txt","./payload-v2/part-02.txt",
+ "./payload-v2/part-03.txt","./payload-v2/part-04.txt","./payload-v2/part-05.txt",
+ "./payload-v2/part-06a1.txt","./payload-v2/part-06a2.txt","./payload-v2/part-06b.txt",
+ "./payload-v2/part-06c.txt","./payload-v2/part-06d.txt","./payload-v2/part-06e.txt",
+ "./payload-v2/part-07.txt","./payload-v2/part-08.txt","./payload-v2/part-09.txt",
+ "./payload-v2/part-10.txt","./payload-v2/part-11.txt"
+ ];
+ try{
+  if(!("DecompressionStream" in window)) throw new Error("Bu tarayıcı gzip açmayı desteklemiyor.");
+  const segments=await Promise.all(parts.map(async(path)=>{
+   const response=await fetch(path,{cache:"no-store"});
+   if(!response.ok) throw new Error("Eksik uygulama parçası: "+path);
+   return (await response.text()).trim();
+  }));
+  const encoded=segments.join("");
+  if(encoded.length!==46020) throw new Error("Uygulama paketinin boyutu doğrulanamadı.");
+  const binary=atob(encoded);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const html=await new Response(stream).text();
+  if(!html.includes("MINDPLAY")||!html.includes("mainApp")) throw new Error("Uygulama içeriği doğrulanamadı.");
+  document.open();
+  document.write(html);
+  document.close();
+ }catch(error){
+  console.error("MINDPLAY loading failed:",error);
+  status.textContent="MINDPLAY yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.";
+  const detail=document.createElement("div");
+  detail.className="small";
+  detail.textContent=error.message||"Bilinmeyen yükleme hatası";
+  document.querySelector("main").appendChild(detail);
+ }
+})();
+</script>
+</body>
+</html>
