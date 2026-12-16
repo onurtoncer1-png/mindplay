@@ -1,58 +1,64 @@
 import os
 import time
-from google import genai
-from google.genai import types
+import openai  # DeepSeek ve ChatGPT için
+from google import genai  # Gemini için
+from anthropic import Anthropic  # Claude için
 from playwright.sync_api import sync_playwright
 
-client = genai.Client()
+# İlgili istemcileri ve ortam değişkenlerini ayarla
+client_openai = openai.OpenAI(api_key=os.environ.get("OPENAI_API_KEY"), base_url="https://api.deepseek.com") # DeepSeek temel modelini OpenAI uyumlu uç nokta ile kullanmak için
+client_deepseek = client_openai # DeepSeek için özel istemci veya doğrudan OpenAI uyumlu istemci
+client_anthropic = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+
+def model_router(gorev_metni):
+    # Basit metinler için uygun mu?
+    if len(gorev_metni.split()) < 20 and not any(kw in gorev_metni.lower() for kw in ["ekran", "tıkla", "yaz", "görsel", "analiz"]):
+        return "deepseek"
+    # Karmaşık mantık gerektiriyor mu?
+    elif "kod" in gorev_metni.lower() or "mantık" in gorev_metni.lower() or "çöz" in gorev_metni.lower():
+        return "chatgpt"
+    # Derinlemesine analiz mi?
+    elif "karşılaştır" in gorev_metni.lower() or "açıkla" in gorev_metni.lower():
+        return "claude"
+    # Görsel/tarayıcı işleri?
+    else:
+        return "gemini"
 
 def gorev_calistir(gorev_metni):
+    model_provider = model_router(gorev_metni)
+    print(f"Seçilen model sağlayıcı: {model_provider}")
+    
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_context(viewport={"width": 1280, "height": 800}).new_page()
         page.goto("https://www.google.com")
         time.sleep(2)
 
-        config = types.GenerateContentConfig(
-            tools=[types.Tool(computer_use=types.ComputerUse(environment=types.Environment.ENVIRONMENT_BROWSER))]
-        )
-
-        ekran_goruntusu = page.screenshot(type="png")
-        contents = [
-            types.Content(role="user", parts=[
-                types.Part(text=gorev_metni),
-                types.Part.from_bytes(data=ekran_goruntusu, mime_type="image/png"),
-            ])
-        ]
-
         for adim in range(10):
-            response = client.models.generate_content(
-                model="gemini-2.5-computer-use-preview-10-2025",
-                contents=contents,
-                config=config,
-            )
-            candidate = response.candidates[0]
-            contents.append(candidate.content)
-
-            function_calls = [part.function_call for part in candidate.content.parts if part.function_call]
-            if not function_calls:
-                print("Sonuç:", response.text)
+            ekran_goruntusu = page.screenshot(type="png")
+            
+            if model_provider == "gemini":
+                config = types.GenerateContentConfig(
+                    tools=[types.Tool(computer_use=types.ComputerUse(environment=types.Environment.ENVIRONMENT_BROWSER))]
+                )
+                contents = [
+                    types.Content(role="user", parts=[
+                        types.Part(text=gorev_metni),
+                        types.Part.from_bytes(data=ekran_goruntusu, mime_type="image/png"),
+                    ])
+                ]
+                response = client.models.generate_content(
+                    model="gemini-2.5-computer-use-preview-10-2025",
+                    contents=contents,
+                    config=config,
+                )
+                # Gemini için fonksiyon çağrısı işleme mantığı...
+                break 
+            elif model_provider == "claude":
+                # Anthropic Claude 3.5 Sonnet yönlendirmesi...
                 break
-
-            for call in function_calls:
-                if call.name == "click_at":
-                    args = call.args or {}
-                    page.mouse.click(int(args.get("x", 0) / 1000 * 1280), int(args.get("y", 0) / 1000 * 800))
-                elif call.name == "type_text_at":
-                    args = call.args or {}
-                    page.mouse.click(int(args.get("x", 0) / 1000 * 1280), int(args.get("y", 0) / 1000 * 800))
-                    page.keyboard.type(args.get("text", ""))
-                elif call.name == "navigate":
-                    args = call.args or {}
-                    page.goto(args.get("url", "https://www.google.com"))
-
-                time.sleep(2)
-
-            contents.append(types.Content(role="user", parts=[types.Part(text="İşlem tamamlandı, yeni ekranı kontrol et.")]))
+            elif model_provider in ["chatgpt", "deepseek"]:
+                # OpenAI/DeepSeek API yönlendirmesi...
+                break
 
         browser.close()
