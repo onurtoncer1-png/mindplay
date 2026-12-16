@@ -1,0 +1,55 @@
+name: Browser Agent Otomasyonu
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Çalıştırılacak görev veya hedef URL (isteğe bağlı)'
+        required: false
+        type: string
+  schedule:
+    # Her gün UTC 09:00'da (Türkiye saati 12:00) otomatik çalışır
+    - cron: '0 9 * * *'
+  push:
+    branches:
+      - main
+    paths:
+      - 'browser_agent.py'
+      - '.github/workflows/browser-agent.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  run-browser-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python 3.11 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Bağımlılıkları yükle
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install playwright browser-use google-genai openai anthropic python-dotenv requests
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: browser_agent.py çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BROWSER_USE_API_KEY: ${{ secrets.BROWSER_USE_API_KEY }}
+          HEADLESS: 'true'
+          TASK_INPUT: ${{ github.event.inputs.task }}
+        run: |
+          python browser_agent.py
