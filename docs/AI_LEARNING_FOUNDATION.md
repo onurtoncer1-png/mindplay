@@ -90,3 +90,17 @@ A feature is not considered complete until:
 - No database schema mutation.
 - No real user data migration.
 - No claim that generated educational content is factually correct without evidence and review.
+
+
+## Implementation checkpoint — 2026-12-29
+
+The first provider-free learning-engine slice now exists on the feature branch:
+
+- `learning_engine/engine.py` contains an allow-listed space topic with beginner, intermediate and advanced fallback question sets.
+- It validates the shape and answer indexes of a five-question activity.
+- It scores submitted answer indexes against the server-owned answer key.
+- It recommends the next level using explicit 80% / 40% thresholds and returns a human-readable reason.
+- `tests/test_learning_engine.py` covers fallback generation, invalid topic/level, schema validation, scoring, invalid answers and adaptation thresholds.
+- The malformed legacy `.github/workflows/main.yml` was replaced with a minimal Python 3.11 test workflow. It no longer installs unrelated agent frameworks or tries to run a missing `src/main.py`.
+
+This is a deterministic fallback/library, not yet a hosted API and not AI generation. No model provider is connected, no API credentials are present, and no paid calls are made. Next implementation step is to expose this contract through a small authenticated server endpoint and connect a provider only after a provider and spending limit are approved.
