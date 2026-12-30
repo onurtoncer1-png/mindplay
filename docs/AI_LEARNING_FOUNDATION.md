@@ -104,3 +104,17 @@ The first provider-free learning-engine slice now exists on the feature branch:
 - The malformed legacy `.github/workflows/main.yml` was replaced with a minimal Python 3.11 test workflow. It no longer installs unrelated agent frameworks or tries to run a missing `src/main.py`.
 
 This is a deterministic fallback/library, not yet a hosted API and not AI generation. No model provider is connected, no API credentials are present, and no paid calls are made. Next implementation step is to expose this contract through a small authenticated server endpoint and connect a provider only after a provider and spending limit are approved.
+
+
+## Provider-neutral orchestration checkpoint — 2026-12-30
+
+A provider adapter boundary has been added in `learning_engine/service.py`:
+
+- `ActivityProvider` defines the small interface a future model adapter must implement.
+- `create_activity(..., provider=None)` stays provider-free by default and uses the deterministic question bank.
+- When a provider is explicitly injected by a future server, its output is validated and converted to the typed `Activity` object before use.
+- Provider exceptions or malformed output fall back to the deterministic activity bank.
+- Invalid topic/level requests remain errors rather than being silently converted into a fallback.
+- Tests cover no-provider operation, valid provider output, provider timeout, malformed output, and invalid requests.
+
+This is an adapter seam and fallback orchestration, not an API endpoint, hosted service, connected model, or AI generation. No provider credentials, external calls, database changes, or paid usage were introduced. Next work requiring an explicit product decision: select the authentication/session approach and hosting boundary for an authenticated endpoint. A model provider and spending cap must be approved separately before any live model adapter is connected.
