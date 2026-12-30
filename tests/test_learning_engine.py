@@ -55,3 +55,72 @@ class LearningEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import unittest
+
+from learning_engine.engine import generate_fallback_activity
+from learning_engine.service import create_activity
+
+
+class FakeProvider:
+    def __init__(self, payload=None, error=None):
+        self.payload = payload
+        self.error = error
+        self.calls = 0
+
+    def generate_activity(self, *, topic_id, level, locale):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return self.payload
+
+
+def payload_from_fallback():
+    activity = generate_fallback_activity("space", "beginner")
+    return {
+        "activity_id": "provider-space-beginner-v1",
+        "topic_id": activity.topic_id,
+        "level": activity.level,
+        "learning_objective": activity.learning_objective,
+        "questions": [{
+            "prompt": q.prompt,
+            "choices": list(q.choices),
+            "correct_index": q.correct_index,
+            "explanation": q.explanation,
+        } for q in activity.questions],
+    }
+
+
+class ActivityServiceTests(unittest.TestCase):
+    def test_no_provider_uses_fallback_without_external_call(self):
+        activity, origin = create_activity("space", "beginner")
+        self.assertEqual(origin, "fallback")
+        self.assertEqual(len(activity.questions), 5)
+
+    def test_valid_provider_payload_is_converted(self):
+        provider = FakeProvider(payload_from_fallback())
+        activity, origin = create_activity("space", "beginner", provider=provider)
+        self.assertEqual(origin, "provider")
+        self.assertEqual(activity.activity_id, "provider-space-beginner-v1")
+        self.assertEqual(provider.calls, 1)
+
+    def test_provider_exception_uses_fallback(self):
+        provider = FakeProvider(error=TimeoutError("provider timeout"))
+        activity, origin = create_activity("space", "beginner", provider=provider)
+        self.assertEqual(origin, "fallback")
+        self.assertTrue(activity.activity_id.startswith("fallback-"))
+
+    def test_invalid_provider_payload_uses_fallback(self):
+        provider = FakeProvider({"topic_id": "space", "level": "beginner", "questions": []})
+        activity, origin = create_activity("space", "beginner", provider=provider)
+        self.assertEqual(origin, "fallback")
+        self.assertEqual(len(activity.questions), 5)
+
+    def test_invalid_request_is_not_hidden_by_fallback(self):
+        with self.assertRaises(ValueError):
+            create_activity("unknown-topic", "beginner")
+
+
+if __name__ == "__main__":
+    unittest.main()
